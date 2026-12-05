@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teas Triangle</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="solvents-shell">
+    <header class="solvents-topbar">
+      <div>
+        <h1 data-i18n="title">Teas Triangle</h1>
+        <p class="muted" data-i18n="intro">Explore solvents in the Teas triangle, consult Hansen parameters and formulate mixtures of up to three components.</p>
+      </div>
+      <div class="header-actions"><label for="languageSelect" data-i18n="language">Language</label><select id="languageSelect" disabled><option value="en">EN</option><option value="pt-BR">PT-BR</option><option value="it">IT</option></select><div class="source-badge">V1 · Burke 1984</div></div>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel controls-panel">
+        <div class="panel-section">
+          <label for="solventSearch" data-i18n="search">Search solvents</label>
+          <input id="solventSearch" type="search" placeholder="e.g. Acetone, Ethanol, Toluene" data-i18n-placeholder="searchPlaceholder">
+        </div>
+
+        <div class="panel-section">
+          <label for="classFilter" data-i18n="class">Class</label>
+          <select id="classFilter">
+            <option value="" data-i18n="allClasses">All classes</option>
+          </select>
+        </div>
+
+        <div class="panel-section list-section">
+          <div class="section-head">
+            <strong data-i18n="solvents">Solvents</strong>
+            <button id="clearSelection" class="link-button" type="button" data-i18n="clear">Clear</button>
+          </div>
+          <div id="solventList" class="solvent-list" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <section class="panel triangle-panel">
+        <div class="triangle-toolbar">
+          <div>
+            <h2 data-i18n="triangle">Teas triangle</h2>
+            <p class="muted small">Fd + Fp + Fh = 100</p>
+          </div>
+          <label class="toggle">
+            <input id="showGrid" type="checkbox" checked>
+            <span data-i18n="grid">Grid</span>
+          </label>
+        </div>
+
+        <div class="triangle-wrap">
+          <svg id="teasTriangle" viewBox="0 0 760 690" role="img" aria-label="Interactive Teas triangle" data-i18n-aria="triangleAria"></svg>
+          <div id="triangleTooltip" class="triangle-tooltip" hidden></div>
+        </div>
+
+        <div class="triangle-legend">
+          <span><b>Fd</b> <span data-i18n="dispersion">dispersion</span></span>
+          <span><b>Fp</b> <span data-i18n="polar">polar</span></span>
+          <span><b>Fh</b> <span data-i18n="hydrogen">hydrogen bonding</span></span>
+        </div>
+      </section>
+
+      <aside class="panel details-panel">
+        <div id="detailsEmpty" class="empty-state">
+          <strong data-i18n="selectSolvent">Select a solvent</strong>
+          <p data-i18n="selectHint">Click a name or point to view Teas and Hansen parameters.</p>
+        </div>
+
+        <div id="detailsContent" hidden>
+          <div class="details-title-row">
+            <div>
+              <h2 id="detailName"></h2>
+              <p id="detailClass" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="metric-block">
+            <h3>Teas</h3>
+            <div class="metric-grid">
+              <div><span>Fd</span><strong id="detailFd"></strong></div>
+              <div><span>Fp</span><strong id="detailFp"></strong></div>
+              <div><span>Fh</span><strong id="detailFh"></strong></div>
+            </div>
+            <p id="detailTeasSource" class="source-note"></p>
+          </div>
+
+          <div class="metric-block">
+            <h3>Hansen</h3>
+            <div class="metric-grid metric-grid-4">
+              <div><span>δD</span><strong id="detailDd"></strong></div>
+              <div><span>δP</span><strong id="detailDp"></strong></div>
+              <div><span>δH</span><strong id="detailDh"></strong></div>
+              <div><span>δT</span><strong id="detailDt"></strong></div>
+            </div>
+            <p class="unit-note">MPa<sup>1/2</sup></p>
+            <p id="detailHansenSource" class="source-note"></p>
+          </div>
+
+          <div class="notice" data-i18n="notice">
+            Position in the Teas triangle represents fractional parameters. Nearby or coincident solvents may have different properties and behavior.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel mixture-panel">
+      <div class="mixture-head">
+        <div>
+          <h2 data-i18n="mixture">Mixture</h2>
+          <p class="muted" data-i18n="mixIntro">Calculate Fd, Fp and Fh from the volume fractions of up to three solvents.</p>
+        </div>
+        <button id="resetMixture" class="secondary-button" type="button" data-i18n="resetMix">Clear mixture</button>
+      </div>
+
+      <div class="mixture-grid">
+        <div class="mixture-inputs">
+
+          <div class="mix-name-field">
+            <label for="mixName" data-i18n="mixName">Mixture name</label>
+            <input
+              id="mixName"
+              type="text"
+              maxlength="160"
+              placeholder="e.g. Varnish removal mixture" data-i18n-placeholder="mixPlaceholder"
+            >
+          </div>
+
+          <div class="mix-row">
+            <select class="mix-solvent" data-index="0"><option value="" data-i18n="solvent1">Solvent 1</option></select>
+            <input class="mix-percent" data-index="0" type="number" min="0" max="100" step="0.1" placeholder="%">
+          </div>
+          <div class="mix-row">
+            <select class="mix-solvent" data-index="1"><option value="" data-i18n="solvent2">Solvent 2</option></select>
+            <input class="mix-percent" data-index="1" type="number" min="0" max="100" step="0.1" placeholder="%">
+          </div>
+          <div class="mix-row">
+            <select class="mix-solvent" data-index="2"><option value="" data-i18n="solvent3">Solvent 3 (optional)</option></select>
+            <input class="mix-percent" data-index="2" type="number" min="0" max="100" step="0.1" placeholder="%">
+          </div>
+          <p id="mixStatus" class="mix-status" data-i18n="mixStatus">Enter components totaling 100%.</p>
+
+          <div class="mix-save-row">
+            <button
+              id="saveMixture" disabled data-i18n="saveMix"
+              type="button"
+            >
+              Save mixture
+            </button>
+
+            <span
+              id="mixSaveStatus"
+              class="mix-save-status"
+              aria-live="polite"
+            ></span>
+          </div>
+        </div>
+
+        <div class="mix-result">
+          <div><span>Fd</span><strong id="mixFd">—</strong></div>
+          <div><span>Fp</span><strong id="mixFp">—</strong></div>
+          <div><span>Fh</span><strong id="mixFh">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel mixture-panel" id="savedMixturesPanel">
+      <div class="mixture-head"><div><h2 data-i18n="savedTitle">Saved mixtures</h2><p class="muted" data-i18n="savedHint">Mixtures are stored in this browser.</p></div></div>
+      <div class="saved-controls"><input type="search" id="savedSearch" disabled placeholder="Search mixtures" data-i18n-placeholder="savedSearch" aria-label="Search mixtures" data-i18n-aria="savedSearch"><button type="button" class="secondary-button" id="exportMixtures" disabled data-i18n="export">Export JSON</button><button type="button" class="secondary-button" id="importMixtures" disabled data-i18n="import">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+      <div id="savedMixturesList" aria-live="polite"></div><p id="storageStatus" aria-live="polite"></p>
+    </section>
+    <section class="method-note"><strong data-i18n="scope">Version 1 scope.</strong> <span data-i18n="method">The chart uses the published Teas values for positioning. Hansen parameters are displayed separately and do not automatically replace the published Teas values.</span></section>
+  </main>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/triangle.js"></script>
+</body>
+</html>
